@@ -177,19 +177,35 @@ func TestSeparated(t *testing.T) {
 }
 
 func TestBuiltinPages(t *testing.T) {
-	st := setting.NewStatic(map[string]any{"secure_path": secure, "app_name": "站点"})
-	cfg := &config.Config{Server: config.ServerConfig{Mode: config.ModeAll}, API: config.APIConfig{Prefix: "/api/t1"}}
-	r, err := server.NewRouter(cfg, zap.NewNop())
-	if err != nil {
-		t.Fatal(err)
-	}
-	r.Mount(&Module{Settings: st, Themes: theme.New("", st)})
-	for _, p := range []string{"/", "/" + secure + "/"} {
-		w := get(r, "GET", p, "")
-		if w.Code != 200 || !strings.Contains(w.Body.String(), "<title>站点</title>") ||
-			strings.Contains(strings.ToLower(w.Body.String()), "v2board") {
-			t.Fatalf("内置页面 %s 错误：%d %s", p, w.Code, w.Body)
-		}
+	for _, tc := range []struct {
+		name  string
+		user  string
+		admin string
+	}{
+		{name: "default", user: theme.DefaultName, admin: theme.DefaultName},
+		{name: "gvboard-pro", user: theme.ProName, admin: theme.ProName},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st := setting.NewStatic(map[string]any{
+				"secure_path":    secure,
+				"app_name":       "站点",
+				"frontend_theme": tc.user,
+				"admin_theme":    tc.admin,
+			})
+			cfg := &config.Config{Server: config.ServerConfig{Mode: config.ModeAll}, API: config.APIConfig{Prefix: "/api/t1"}}
+			r, err := server.NewRouter(cfg, zap.NewNop())
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.Mount(&Module{Settings: st, Themes: theme.New("", st)})
+			for _, p := range []string{"/", "/" + secure + "/"} {
+				w := get(r, "GET", p, "")
+				if w.Code != 200 || !strings.Contains(w.Body.String(), "<title>站点</title>") ||
+					strings.Contains(strings.ToLower(w.Body.String()), "v2board") {
+					t.Fatalf("内置页面 %s 错误：%d %s", p, w.Code, w.Body)
+				}
+			}
+		})
 	}
 }
 

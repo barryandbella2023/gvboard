@@ -5,15 +5,21 @@
   "workspaces": [
     "shared",
     "admin",
-    "user"
+    "admin-pro",
+    "user",
+    "user-pro"
   ],
   "scripts": {
     "dev:admin": "npm run dev -w admin",
+    "dev:admin-pro": "npm run dev -w admin-pro",
     "dev:user": "npm run dev -w user",
-    "typecheck": "npm run typecheck -w admin && npm run typecheck -w user",
-    "build": "npm run build -w admin && npm run build -w user",
+    "dev:user-pro": "npm run dev -w user-pro",
+    "typecheck": "npm run typecheck -w admin && npm run typecheck -w admin-pro && npm run typecheck -w user && npm run typecheck -w user-pro",
+    "build": "npm run build -w admin && npm run build -w admin-pro && npm run build -w user && npm run build -w user-pro",
     "build:admin": "npm run build -w admin",
+    "build:admin-pro": "npm run build -w admin-pro",
     "build:user": "npm run build -w user",
+    "build:user-pro": "npm run build -w user-pro",
     "check:fingerprint": "node scripts/check-fingerprint.mjs"
   },
   "devDependencies": {

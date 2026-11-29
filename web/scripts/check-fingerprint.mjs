@@ -4,7 +4,12 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const dirs = ['internal/web/admin', 'internal/theme/builtin/default']
+const dirs = [
+  'internal/web/admin',
+  'internal/web/admin-pro',
+  'internal/theme/builtin/default',
+  'internal/theme/builtin/gvboard-pro',
+]
 
 const rules = [
   { name: 'v2board 字样', re: /v2board/i },

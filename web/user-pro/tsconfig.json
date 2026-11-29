@@ -1,0 +1,22 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@pro/*": ["src/*"],
+      "@base/*": ["../user/src/*"],
+      "@/*": ["../user/src/*"],
+      "@gv/shared": ["../shared/src/index.ts"],
+      "@gv/shared/*": ["../shared/src/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "env.d.ts",
+    "../user/src/**/*.ts",
+    "../user/src/**/*.vue",
+    "../shared/src/**/*.ts",
+    "../shared/src/**/*.vue"
+  ]
+}

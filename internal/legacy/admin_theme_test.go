@@ -24,13 +24,13 @@ func testAdminTheme(t *testing.T, e *env) {
 	os.MkdirAll(bad, 0o755)
 	os.WriteFile(filepath.Join(bad, "theme.json"), []byte(`{"configs":[]}`), 0o644)
 
-	if l := e.get(ap("config/getThemeTemplate"), tok).list(t); len(l) != 2 || l[0] != "custom" || l[1] != "default" {
+	if l := e.get(ap("config/getThemeTemplate"), tok).list(t); len(l) != 3 || l[0] != "custom" || l[1] != "default" || l[2] != "gvboard-pro" {
 		t.Fatalf("主题名列表错误：%v", l)
 	}
 	themes := e.get(ap("theme/getThemes"), tok).obj(t)
 	list, _ := themes["themes"].(map[string]any)
 	def, _ := list["default"].(map[string]any)
-	if themes["active"] != "default" || len(list) != 2 || def["description"] != "默认主题" || def["configs"] == nil {
+	if themes["active"] != "default" || len(list) != 3 || def["description"] != "默认主题" || def["configs"] == nil {
 		t.Fatalf("主题列表错误：%v", themes)
 	}
 

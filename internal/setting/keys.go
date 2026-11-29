@@ -272,6 +272,7 @@ var defs = []Def{
 
 	// 前端
 	{Key: "frontend_theme", Type: TypeString, Default: "default", Group: GroupFrontend},
+	{Key: "admin_theme", Type: TypeString, Default: "default", Group: GroupFrontend},
 	{Key: "frontend_theme_sidebar", Type: TypeString, Default: "light", Group: GroupFrontend},
 	{Key: "frontend_theme_header", Type: TypeString, Default: "dark", Group: GroupFrontend},
 	{Key: "frontend_theme_color", Type: TypeString, Default: "default", Group: GroupFrontend},

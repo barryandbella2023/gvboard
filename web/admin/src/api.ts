@@ -5,14 +5,14 @@ export interface AdminConfig {
   api: string
   secure_path: string
   site: { name: string; logo: string }
-  theme: { sidebar: string; header: string; color: string; background_url: string }
+  theme: { id?: string; sidebar: string; header: string; color: string; background_url: string }
 }
 
 export const cfg = ref<AdminConfig>({
   api: '',
   secure_path: '',
   site: { name: '', logo: '' },
-  theme: { sidebar: 'light', header: 'dark', color: 'default', background_url: '' },
+  theme: { id: 'default', sidebar: 'light', header: 'dark', color: 'default', background_url: '' },
 })
 
 export const store = createStore('gva')

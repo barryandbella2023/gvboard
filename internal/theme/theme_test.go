@@ -75,7 +75,7 @@ func ids(themes []*Theme) string {
 
 func TestLoad(t *testing.T) {
 	m := New(themeDir(t), setting.NewStatic(nil))
-	if got := ids(m.List()); got != "custom,default" {
+	if got := ids(m.List()); got != "custom,default,gvboard-pro" {
 		t.Fatalf("主题列表错误：%s", got)
 	}
 	def, err := m.Get(DefaultName)
@@ -83,6 +83,13 @@ func TestLoad(t *testing.T) {
 		t.Fatalf("内置默认主题错误：%+v %v", def, err)
 	}
 	if _, err := def.Index(); err != nil {
+		t.Fatal(err)
+	}
+	pro, err := m.Get(ProName)
+	if err != nil || !pro.Builtin || len(pro.Configs) == 0 {
+		t.Fatalf("内置 gvboard-pro 主题错误：%+v %v", pro, err)
+	}
+	if _, err := pro.Index(); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"bad1", "bad2", "bad3", "bad4"} {
@@ -95,7 +102,7 @@ func TestLoad(t *testing.T) {
 			t.Errorf("%q 应不存在，实际 %v", id, err)
 		}
 	}
-	if !m.Exists("custom") || m.Exists("bad1") {
+	if !m.Exists("custom") || !m.Exists(ProName) || m.Exists("bad1") {
 		t.Fatal("Exists 结果错误")
 	}
 
@@ -108,8 +115,12 @@ func TestLoad(t *testing.T) {
 	}
 	// 外部目录不存在时只有内置主题。
 	m = New(filepath.Join(dir, "missing"), setting.NewStatic(nil))
-	if got := ids(m.List()); got != DefaultName {
+	if got := ids(m.List()); got != DefaultName+","+ProName {
 		t.Fatalf("主题列表错误：%s", got)
+	}
+	// 管理端内置主题列表检查。
+	if !HasAdminTheme(DefaultName) || !HasAdminTheme(ProName) || HasAdminTheme("nope") {
+		t.Fatal("HasAdminTheme 结果错误")
 	}
 }
 

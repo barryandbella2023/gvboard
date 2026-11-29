@@ -1,0 +1,1 @@
+import{bx as e,ar as o,ax as r,bc as i,by as n,as as c,aJ as p,aI as t,bz as l,bA as b,bB as h,bC as k,b1 as d,bD as s}from"./vendor-CG4jTCbF.js";const u={puzzle:s,gift:d,"calendar-check":k,star:h,trophy:b,ticket:l,sparkles:t,coins:p,megaphone:c,"ferris-wheel":n,key:i,users:r,book:o,shield:e},z=a=>u[a]||s;export{z as p};

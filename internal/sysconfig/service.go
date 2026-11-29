@@ -177,6 +177,7 @@ var saveRules = map[string]func(*Service, any) error{
 	"commission_distribution_l1": numIn(0, 100),
 	"commission_distribution_l2": numIn(0, 100),
 	"commission_distribution_l3": numIn(0, 100),
+	"admin_theme":                strIn("", "default", "gvboard-pro"),
 	"frontend_theme_sidebar":     strIn("", "dark", "light"),
 	"frontend_theme_header":      strIn("", "dark", "light"),
 	"frontend_theme_color":       strIn("", "default", "darkblue", "black", "green"),

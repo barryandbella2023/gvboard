@@ -332,6 +332,15 @@ export interface ThemeView {
   builtin: boolean
 }
 
+export interface AdminThemeView {
+  id: string
+  name: string
+  description: string
+  version: string
+  images: string
+  builtin: boolean
+}
+
 export interface SubscribeRule {
   id: number
   name: string

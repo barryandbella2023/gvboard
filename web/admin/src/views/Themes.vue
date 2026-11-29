@@ -12,18 +12,23 @@ import FormItem from '../components/common/FormItem.vue'
 import SelectBox from '../components/common/SelectBox.vue'
 import { admin } from '../api'
 import { errText, message, run } from '../ui'
-import type { ThemeView } from '../types'
+import type { AdminThemeView, ThemeView } from '../types'
 
 const themes = ref<ThemeView[]>([])
 const active = ref('')
+const adminThemes = ref<AdminThemeView[]>([])
+const adminActive = ref('default')
+const switchingAdmin = ref('')
 const loading = ref(true)
 
 async function load() {
   loading.value = true
   try {
-    const r = await admin.get<{ themes: ThemeView[]; active: string }>('/themes')
+    const r = await admin.get<{ themes: ThemeView[]; active: string; admin_themes?: AdminThemeView[]; admin_active?: string }>('/themes')
     themes.value = r.themes || []
     active.value = r.active
+    adminThemes.value = r.admin_themes || []
+    adminActive.value = r.admin_active || 'default'
   } catch (e) {
     message.error(errText(e))
   } finally {
@@ -33,6 +38,16 @@ async function load() {
 
 async function activate(t: ThemeView) {
   if (await run(() => admin.put('/themes/active', { id: t.id }), '保存成功')) active.value = t.id
+}
+
+async function activateAdmin(t: AdminThemeView) {
+  switchingAdmin.value = t.id
+  const ok = await run(() => admin.put('/themes/admin-active', { id: t.id }), '管理端主题已切换，正在刷新...')
+  switchingAdmin.value = ''
+  if (ok) {
+    adminActive.value = t.id
+    setTimeout(() => location.reload(), 400)
+  }
 }
 
 const editing = ref<ThemeView | null>(null)
@@ -71,6 +86,7 @@ onMounted(load)
       <span>如果你采用前后分离的方式部署，那么主题配置将不会生效。外部主题放在服务器的主题目录（配置项 server.theme_dir）中即可出现，无需重启。</span>
     </div>
 
+    <h2 class="mb-3 text-base font-semibold">用户端主题</h2>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <template v-if="loading && !themes.length">
         <Skeleton v-for="i in 3" :key="i" class="h-72 rounded-xl" />
@@ -96,6 +112,38 @@ onMounted(load)
           <Button size="sm" variant="outline" :disabled="!t.configs.length" @click="openConfig(t)"><SettingsIcon />主题设置</Button>
         </CardFooter>
       </Card>
+    </div>
+
+    <div v-if="adminThemes.length" class="mt-8">
+      <h2 class="mb-3 text-base font-semibold">管理端主题</h2>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Card v-for="t in adminThemes" :key="t.id" class="gap-0 overflow-hidden py-0" :class="t.id === adminActive ? 'ring-2 ring-primary' : ''">
+          <div class="aspect-video bg-muted">
+            <img v-if="t.images" :src="t.images" :alt="t.name" class="size-full object-cover" />
+            <div v-else class="flex size-full items-center justify-center text-sm text-muted-foreground">暂无预览图</div>
+          </div>
+          <CardHeader class="pt-4">
+            <CardTitle class="flex items-center gap-2">
+              {{ t.name }}
+              <span v-if="t.id === adminActive" class="rounded bg-primary px-1.5 py-0.5 text-xs font-normal text-primary-foreground">当前主题</span>
+              <span v-if="t.builtin" class="rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">内置</span>
+            </CardTitle>
+            <CardDescription>{{ t.description || '无描述' }}</CardDescription>
+          </CardHeader>
+          <CardContent class="pb-4 text-xs text-muted-foreground">ID：{{ t.id }} · 版本：{{ t.version || '-' }}</CardContent>
+          <CardFooter class="gap-2 border-t py-3">
+            <Button
+              size="sm"
+              :variant="t.id === adminActive ? 'secondary' : 'default'"
+              :disabled="t.id === adminActive || switchingAdmin === t.id"
+              @click="activateAdmin(t)"
+            >
+              <Loader2Icon v-if="switchingAdmin === t.id" class="animate-spin" />
+              <CheckIcon v-else />{{ t.id === adminActive ? '当前主题' : '激活主题' }}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
     </div>
 
     <Dialog v-model:open="show">

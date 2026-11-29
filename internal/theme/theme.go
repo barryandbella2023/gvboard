@@ -29,13 +29,67 @@ var builtinFS embed.FS
 
 const (
 	// DefaultName 内置默认主题，当前主题不存在时使用。
-	DefaultName  = "default"
+	DefaultName = "default"
+	// ProName 内置科技感专业主题。
+	ProName      = "gvboard-pro"
 	ManifestFile = "theme.json"
 	IndexFile    = "index.html"
 
 	// maxValueLen 单个配置值的长度上限（自定义 HTML 等）。
 	maxValueLen = 64 << 10
 )
+
+// AdminTheme 管理端内置主题信息。
+type AdminTheme struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Version     string `json:"version"`
+	Images      string `json:"images"`
+	Builtin     bool   `json:"builtin"`
+}
+
+// 内置管理端主题预览图（内联 SVG Data URI，离线可用且不受路径前缀影响）。
+const (
+	adminDefaultPreview = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23f8fafc'/%3E%3Crect width='132' height='360' fill='%23ffffff'/%3E%3Crect x='132' width='1' height='360' fill='%23e2e8f0'/%3E%3Crect x='16' y='20' width='26' height='26' rx='6' fill='%230665d0'/%3E%3Crect x='50' y='26' width='62' height='10' rx='4' fill='%231e293b'/%3E%3Crect x='16' y='66' width='100' height='26' rx='6' fill='%230665d0'/%3E%3Crect x='16' y='102' width='88' height='12' rx='4' fill='%23cbd5e1'/%3E%3Crect x='16' y='126' width='76' height='12' rx='4' fill='%23cbd5e1'/%3E%3Crect x='16' y='150' width='92' height='12' rx='4' fill='%23cbd5e1'/%3E%3Crect x='133' width='507' height='44' fill='%23ffffff'/%3E%3Crect x='133' y='44' width='507' height='1' fill='%23e2e8f0'/%3E%3Crect x='156' y='64' width='108' height='68' rx='10' fill='%23ffffff' stroke='%23e2e8f0'/%3E%3Crect x='278' y='64' width='108' height='68' rx='10' fill='%23ffffff' stroke='%23e2e8f0'/%3E%3Crect x='400' y='64' width='108' height='68' rx='10' fill='%23ffffff' stroke='%23e2e8f0'/%3E%3Crect x='522' y='64' width='98' height='68' rx='10' fill='%23ffffff' stroke='%23e2e8f0'/%3E%3Crect x='156' y='148' width='464' height='186' rx='12' fill='%23ffffff' stroke='%23e2e8f0'/%3E%3Cpath d='M180 288 C240 248 300 264 360 218 C420 180 490 210 594 176' fill='none' stroke='%230665d0' stroke-width='3'/%3E%3C/svg%3E`
+	adminProPreview     = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23040814'/%3E%3Cstop offset='1' stop-color='%230b132b'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3ClinearGradient id='area' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%2322d3ee' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23bg)'/%3E%3Ccircle cx='540' cy='60' r='130' fill='%2306b6d4' fill-opacity='0.12'/%3E%3Ccircle cx='180' cy='320' r='120' fill='%236366f1' fill-opacity='0.14'/%3E%3Crect x='12' y='12' width='126' height='336' rx='14' fill='%230f172a' fill-opacity='0.82' stroke='%2338bdf8' stroke-opacity='0.22'/%3E%3Crect x='26' y='28' width='24' height='24' rx='7' fill='url(%23ac)'/%3E%3Crect x='58' y='34' width='64' height='9' rx='4' fill='%23e2e8f0'/%3E%3Crect x='24' y='72' width='102' height='28' rx='8' fill='%2306b6d4' fill-opacity='0.18' stroke='%2322d3ee' stroke-opacity='0.5'/%3E%3Crect x='24' y='78' width='3' height='16' rx='1.5' fill='%2322d3ee'/%3E%3Crect x='28' y='114' width='84' height='10' rx='4' fill='%23475569'/%3E%3Crect x='28' y='138' width='72' height='10' rx='4' fill='%23475569'/%3E%3Crect x='28' y='162' width='90' height='10' rx='4' fill='%23475569'/%3E%3Crect x='152' y='12' width='476' height='42' rx='12' fill='%230f172a' fill-opacity='0.78' stroke='%2394a3b8' stroke-opacity='0.18'/%3E%3Crect x='392' y='22' width='140' height='22' rx='6' fill='%231e293b' stroke='%2338bdf8' stroke-opacity='0.28'/%3E%3Ccircle cx='598' cy='33' r='8' fill='%2322d3ee' fill-opacity='0.3'/%3E%3Crect x='152' y='66' width='111' height='74' rx='12' fill='%230f172a' fill-opacity='0.82' stroke='%2322d3ee' stroke-opacity='0.26'/%3E%3Crect x='274' y='66' width='111' height='74' rx='12' fill='%230f172a' fill-opacity='0.82' stroke='%23818cf8' stroke-opacity='0.26'/%3E%3Crect x='396' y='66' width='111' height='74' rx='12' fill='%230f172a' fill-opacity='0.82' stroke='%2334d399' stroke-opacity='0.26'/%3E%3Crect x='518' y='66' width='110' height='74' rx='12' fill='%230f172a' fill-opacity='0.82' stroke='%23fbbf24' stroke-opacity='0.26'/%3E%3Crect x='166' y='82' width='46' height='8' rx='4' fill='%2394a3b8'/%3E%3Crect x='166' y='100' width='70' height='16' rx='4' fill='%23f8fafc'/%3E%3Crect x='288' y='82' width='46' height='8' rx='4' fill='%2394a3b8'/%3E%3Crect x='288' y='100' width='76' height='16' rx='4' fill='%2338bdf8'/%3E%3Crect x='410' y='82' width='46' height='8' rx='4' fill='%2394a3b8'/%3E%3Crect x='410' y='100' width='68' height='16' rx='4' fill='%2334d399'/%3E%3Crect x='532' y='82' width='46' height='8' rx='4' fill='%2394a3b8'/%3E%3Crect x='532' y='100' width='66' height='16' rx='4' fill='%23fbbf24'/%3E%3Crect x='152' y='152' width='476' height='196' rx='14' fill='%230f172a' fill-opacity='0.82' stroke='%2338bdf8' stroke-opacity='0.22'/%3E%3Cpath d='M174 306 C235 268 295 278 360 226 C428 176 496 218 606 178 L606 324 L174 324 Z' fill='url(%23area)'/%3E%3Cpath d='M174 306 C235 268 295 278 360 226 C428 176 496 218 606 178' fill='none' stroke='url(%23ac)' stroke-width='3'/%3E%3C/svg%3E`
+)
+
+var builtinAdminThemes = []AdminTheme{
+	{
+		ID:          DefaultName,
+		Name:        DefaultName,
+		Description: "经典清爽管理后台主题，极简高效",
+		Version:     "1.0.0",
+		Images:      adminDefaultPreview,
+		Builtin:     true,
+	},
+	{
+		ID:          ProName,
+		Name:        ProName,
+		Description: "现代化科技运维指挥舱：玻璃拟态界面、Ctrl+K 全局指令台、动态渐变数据大屏与多套霓虹配色",
+		Version:     "1.0.0",
+		Images:      adminProPreview,
+		Builtin:     true,
+	},
+}
+
+// AdminThemes 返回全部内置管理端主题。
+func AdminThemes() []AdminTheme {
+	out := make([]AdminTheme, len(builtinAdminThemes))
+	copy(out, builtinAdminThemes)
+	return out
+}
+
+// HasAdminTheme 检查内置管理端主题是否存在。
+func HasAdminTheme(id string) bool {
+	for _, t := range builtinAdminThemes {
+		if t.ID == id {
+			return true
+		}
+	}
+	return false
+}
 
 var (
 	namePattern  = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
@@ -206,6 +260,22 @@ func (m *Manager) Activate(ctx context.Context, id string) error {
 		return err
 	}
 	return m.Settings.Set(ctx, map[string]any{"frontend_theme": id})
+}
+
+// AdminActiveID 当前生效的管理端内置主题名，无效时回退默认主题。
+func (m *Manager) AdminActiveID() string {
+	if id := m.Settings.String("admin_theme"); HasAdminTheme(id) {
+		return id
+	}
+	return DefaultName
+}
+
+// ActivateAdmin 切换管理端内置主题。
+func (m *Manager) ActivateAdmin(ctx context.Context, id string) error {
+	if !HasAdminTheme(id) {
+		return ErrNotFound
+	}
+	return m.Settings.Set(ctx, map[string]any{"admin_theme": id})
 }
 
 // Config 主题配置值：只含主题定义中的配置项，未保存的项取默认值（与原项目 ThemeService::init 一致）。

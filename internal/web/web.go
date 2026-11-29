@@ -35,13 +35,17 @@ import (
 //go:embed all:admin
 var adminFS embed.FS
 
+//go:embed all:admin-pro
+var adminProFS embed.FS
+
 // Module 前端页面托管。
 type Module struct {
 	Settings *setting.Service
 	Themes   *theme.Manager
 
-	api   string
-	admin fs.FS
+	api         string
+	admin       fs.FS
+	adminThemes map[string]fs.FS
 }
 
 func (m *Module) Register(r *server.Router) {
@@ -49,10 +53,26 @@ func (m *Module) Register(r *server.Router) {
 		return
 	}
 	m.api = r.Config.API.Prefix
-	if m.admin == nil {
-		m.admin, _ = fs.Sub(adminFS, "admin")
+	if m.admin == nil && m.adminThemes == nil {
+		def, _ := fs.Sub(adminFS, "admin")
+		pro, _ := fs.Sub(adminProFS, "admin-pro")
+		m.adminThemes = map[string]fs.FS{
+			theme.DefaultName: def,
+			theme.ProName:     pro,
+		}
 	}
 	r.AddFallback(m.fallback)
+}
+
+func (m *Module) activeAdmin() (string, fs.FS) {
+	if m.admin != nil {
+		return theme.DefaultName, m.admin
+	}
+	id := m.Settings.String("admin_theme")
+	if files, ok := m.adminThemes[id]; ok && files != nil {
+		return id, files
+	}
+	return theme.DefaultName, m.adminThemes[theme.DefaultName]
 }
 
 func (m *Module) fallback(c *gin.Context) bool {
@@ -72,7 +92,8 @@ func (m *Module) fallback(c *gin.Context) bool {
 				m.adminIndex(c, secure)
 				return true
 			}
-			return serveFile(c, m.admin, rest)
+			_, files := m.activeAdmin()
+			return serveFile(c, files, rest)
 		}
 	}
 	if m.safeModeBlocked(c) {
@@ -126,7 +147,8 @@ func (m *Module) userIndex(c *gin.Context) {
 }
 
 func (m *Module) adminIndex(c *gin.Context, secure string) {
-	page, err := fs.ReadFile(m.admin, theme.IndexFile)
+	adminID, files := m.activeAdmin()
+	page, err := fs.ReadFile(files, theme.IndexFile)
 	if err != nil {
 		httpx.Fail(c, httpx.Internal(err))
 		return
@@ -138,6 +160,7 @@ func (m *Module) adminIndex(c *gin.Context, secure string) {
 		"secure_path": secure,
 		"site":        gin.H{"name": name, "logo": s.String("logo")},
 		"theme": gin.H{
+			"id":             adminID,
 			"sidebar":        s.String("frontend_theme_sidebar"),
 			"header":         s.String("frontend_theme_header"),
 			"color":          s.String("frontend_theme_color"),

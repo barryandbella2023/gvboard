@@ -1,0 +1,1 @@
+import{E as n,M as r,N as s,an as a,K as i,L as c}from"./vendor-CG4jTCbF.js";const p=n({__name:"TextLink",props:{to:{}},setup(e){return(t,l)=>{const o=a("RouterLink");return c(),r(o,{to:e.to,class:"font-medium text-primary underline-offset-4 hover:underline"},{default:s(()=>[i(t.$slots,"default")]),_:3},8,["to"])}}});export{p as _};
